@@ -16,7 +16,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5 xz-utils
 
       - name: Setup Theos & Linux Toolchain
         run: |
@@ -31,10 +31,15 @@ jobs:
         run: |
           GH="https://github.com"
           mkdir -p $HOME/theos/sdks
-          curl -L "${GH}/theos/sdks/archive/refs/heads/master.zip" -o sdks.zip
-          unzip -q sdks.zip
-          cp -r sdks-master/iPhoneOS11.2.sdk $HOME/theos/sdks/
-          rm -rf sdks.zip sdks-master
+          curl -L "${GH}/theos/sdks/releases/download/master-146e41f/iPhoneOS11.2.sdk.tar.xz" -o sdk.tar.xz || \
+          curl -L "${GH}/xybp888/iOS-SDKs/archive/refs/heads/master.zip" -o sdk.zip
+          if [ -f sdk.tar.xz ] && [ $(wc -c < sdk.tar.xz) -gt 100000 ]; then
+            tar -xJf sdk.tar.xz -C $HOME/theos/sdks/
+          else
+            unzip -q sdk.zip
+            cp -r iOS-SDKs-master/iPhoneOS11.2.sdk $HOME/theos/sdks/
+          fi
+          rm -rf sdk.tar.xz sdk.zip iOS-SDKs-master
 
       - name: Compile Tweak Package
         run: |
