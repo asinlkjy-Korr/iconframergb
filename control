@@ -1,0 +1,9 @@
+Package: com.custom.neonrgbicons
+Name: NeonRGBIcons
+Depends: mobilesubstrate
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Animated RGB neon glow border around all app icons for iOS 6-12.
+Maintainer: Developer
+Author: Developer
+Section: Tweaks
