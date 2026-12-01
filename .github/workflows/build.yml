@@ -1,0 +1,42 @@
+name: Build iOS Tweak (.deb)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip
+
+      - name: Setup Theos
+        run: |
+          git clone --recursive https://github.com $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Download iOS 11.2 SDK (Supports armv7 + arm64)
+        run: |
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com -o sdks.zip
+          unzip -q sdks.zip
+          cp -r sdks-master/iPhoneOS11.2.sdk $HOME/theos/sdks/
+          rm -rf sdks.zip sdks-master
+
+      - name: Compile Tweak Package
+        run: |
+          make clean package FINALPACKAGE=1
+
+      - name: Upload .deb Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NeonRGBIcons-deb
+          path: packages/*.deb
