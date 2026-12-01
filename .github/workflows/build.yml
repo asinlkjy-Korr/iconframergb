@@ -16,7 +16,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5 xz-utils jq
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5 xz-utils
 
       - name: Setup Theos & Linux Toolchain
         run: |
@@ -28,16 +28,12 @@ jobs:
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Download iOS 11.4 SDK (Supports armv7 + arm64)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          GH="https://github.com"
           mkdir -p $HOME/theos/sdks
-          API="https://github.com"
-          SDK_URL=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "${API}/repos/theos/sdks/releases" | jq -r '.[].assets[] | select(.name | test("iPhoneOS11\\.[24]\\.sdk\\.tar\\.xz")) | .browser_download_url' | head -n 1)
-          echo "Downloading SDK from: $SDK_URL"
-          curl -fL "$SDK_URL" -o sdk.tar.xz
-          tar -xJf sdk.tar.xz -C $HOME/theos/sdks/
-          rm -f sdk.tar.xz
+          git clone --depth 1 "${GH}/xybp888/iOS-SDKs.git" /tmp/sdks
+          cp -r /tmp/sdks/iPhoneOS11.4.sdk $HOME/theos/sdks/ || cp -r /tmp/sdks/iPhoneOS11.2.sdk $HOME/theos/sdks/
+          rm -rf /tmp/sdks
 
       - name: Compile Tweak Package
         run: |
