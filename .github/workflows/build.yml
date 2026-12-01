@@ -28,10 +28,12 @@ jobs:
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Download iOS 11.4 SDK (Supports armv7 + arm64)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p $HOME/theos/sdks
           API_URL="https://github.com"
-          SDK_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name | test("iPhoneOS11\\.[24]\\.sdk\\.tar\\.xz")) | .browser_download_url' | head -n 1)
+          SDK_URL=$(curl -s -H "Authorization: Bearer $GH_TOKEN" "$API_URL" | jq -r '.[].assets[] | select(.name | test("iPhoneOS11\\.[24]\\.sdk\\.tar\\.xz")) | .browser_download_url' | head -n 1)
           echo "Downloading SDK from: $SDK_URL"
           curl -fL "$SDK_URL" -o sdk.tar.xz
           tar -xJf sdk.tar.xz -C $HOME/theos/sdks/
