@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout Repository
@@ -16,21 +16,22 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo6
-          sudo ln -sf /usr/lib/x86_64-linux-gnu/libtinfo.so.6 /usr/lib/x86_64-linux-gnu/libtinfo.so.5
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5
 
       - name: Setup Theos & Linux Toolchain
         run: |
-          git clone --recursive https://github.com $HOME/theos
-          curl -LO https://github.com
+          GH="https://github.com"
+          git clone --recursive "${GH}/theos/theos.git" $HOME/theos
+          curl -LO "${GH}/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma"
           tar -xaf linux-ios-arm64e-clang-toolchain.tar.lzma -C $HOME/theos/toolchain/
           rm linux-ios-arm64e-clang-toolchain.tar.lzma
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Download iOS 11.2 SDK (Supports armv7 + arm64)
         run: |
+          GH="https://github.com"
           mkdir -p $HOME/theos/sdks
-          curl -L https://github.com -o sdks.zip
+          curl -L "${GH}/theos/sdks/archive/refs/heads/master.zip" -o sdks.zip
           unzip -q sdks.zip
           cp -r sdks-master/iPhoneOS11.2.sdk $HOME/theos/sdks/
           rm -rf sdks.zip sdks-master
