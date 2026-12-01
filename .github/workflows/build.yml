@@ -22,18 +22,23 @@ jobs:
         run: |
           GH="https://github.com"
           git clone --recursive "${GH}/theos/theos.git" $HOME/theos
+          mkdir -p $HOME/theos/toolchain/linux/iphone
           curl -fLO "${GH}/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma"
-          tar -xaf linux-ios-arm64e-clang-toolchain.tar.lzma -C $HOME/theos/toolchain/
+          tar -xaf linux-ios-arm64e-clang-toolchain.tar.lzma -C $HOME/theos/toolchain/linux/iphone
           rm -f linux-ios-arm64e-clang-toolchain.tar.lzma
+          if [ -d "$HOME/theos/toolchain/linux/iphone/ios-arm64e-clang-toolchain" ]; then
+            mv $HOME/theos/toolchain/linux/iphone/ios-arm64e-clang-toolchain/* $HOME/theos/toolchain/linux/iphone/
+            rmdir $HOME/theos/toolchain/linux/iphone/ios-arm64e-clang-toolchain
+          fi
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
-      - name: Download iOS 11.4 SDK (Supports armv7 + arm64)
+      - name: Download iOS 11 SDK (Supports armv7 + arm64)
         run: |
           GH="https://github.com"
           mkdir -p $HOME/theos/sdks
-          git clone --depth 1 "${GH}/xybp888/iOS-SDKs.git" /tmp/sdks
-          cp -r /tmp/sdks/iPhoneOS11.4.sdk $HOME/theos/sdks/ || cp -r /tmp/sdks/iPhoneOS11.2.sdk $HOME/theos/sdks/
-          rm -rf /tmp/sdks
+          git clone --depth 1 "${GH}/theos/sdks.git" /tmp/theos-sdks
+          cp -r /tmp/theos-sdks/iPhoneOS11.*.sdk $HOME/theos/sdks/
+          rm -rf /tmp/theos-sdks
 
       - name: Compile Tweak Package
         run: |
