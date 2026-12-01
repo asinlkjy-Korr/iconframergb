@@ -16,11 +16,14 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5
 
-      - name: Setup Theos
+      - name: Setup Theos & Linux Toolchain
         run: |
           git clone --recursive https://github.com $HOME/theos
+          curl -LO https://github.com
+          tar -xaf linux-ios-arm64e-clang-toolchain.tar.lzma -C $HOME/theos/toolchain/
+          rm linux-ios-arm64e-clang-toolchain.tar.lzma
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
       - name: Download iOS 11.2 SDK (Supports armv7 + arm64)
