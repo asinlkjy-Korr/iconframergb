@@ -16,30 +16,26 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5 xz-utils
+          sudo apt-get install -y fakeroot git perl clang llvm lld build-essential curl unzip zip libtinfo5 xz-utils jq
 
       - name: Setup Theos & Linux Toolchain
         run: |
           GH="https://github.com"
           git clone --recursive "${GH}/theos/theos.git" $HOME/theos
-          curl -LO "${GH}/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma"
+          curl -fLO "${GH}/sbingner/llvm-project/releases/download/v10.0.0-1/linux-ios-arm64e-clang-toolchain.tar.lzma"
           tar -xaf linux-ios-arm64e-clang-toolchain.tar.lzma -C $HOME/theos/toolchain/
-          rm linux-ios-arm64e-clang-toolchain.tar.lzma
+          rm -f linux-ios-arm64e-clang-toolchain.tar.lzma
           echo "THEOS=$HOME/theos" >> $GITHUB_ENV
 
-      - name: Download iOS 11.2 SDK (Supports armv7 + arm64)
+      - name: Download iOS 11.4 SDK (Supports armv7 + arm64)
         run: |
-          GH="https://github.com"
           mkdir -p $HOME/theos/sdks
-          curl -L "${GH}/theos/sdks/releases/download/master-146e41f/iPhoneOS11.2.sdk.tar.xz" -o sdk.tar.xz || \
-          curl -L "${GH}/xybp888/iOS-SDKs/archive/refs/heads/master.zip" -o sdk.zip
-          if [ -f sdk.tar.xz ] && [ $(wc -c < sdk.tar.xz) -gt 100000 ]; then
-            tar -xJf sdk.tar.xz -C $HOME/theos/sdks/
-          else
-            unzip -q sdk.zip
-            cp -r iOS-SDKs-master/iPhoneOS11.2.sdk $HOME/theos/sdks/
-          fi
-          rm -rf sdk.tar.xz sdk.zip iOS-SDKs-master
+          API_URL="https://github.com"
+          SDK_URL=$(curl -s "$API_URL" | jq -r '.assets[] | select(.name | test("iPhoneOS11\\.[24]\\.sdk\\.tar\\.xz")) | .browser_download_url' | head -n 1)
+          echo "Downloading SDK from: $SDK_URL"
+          curl -fL "$SDK_URL" -o sdk.tar.xz
+          tar -xJf sdk.tar.xz -C $HOME/theos/sdks/
+          rm -f sdk.tar.xz
 
       - name: Compile Tweak Package
         run: |
